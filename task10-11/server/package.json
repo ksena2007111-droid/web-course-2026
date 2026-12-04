@@ -1,0 +1,18 @@
+{
+  "name": "zen-money-server",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.10.0",
+    "cors": "^2.8.6",
+    "express": "^4.22.3"
+  },
+  "description": "```bash cd server npm install npm start        # или: node server.js ``` Сервер слушает `http://localhost:3001`.",
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}

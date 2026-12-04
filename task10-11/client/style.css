@@ -1,0 +1,15 @@
+body { font-family: system-ui, sans-serif; background: #f4f5f7; margin: 0; color: #222; }
+main { max-width: 760px; margin: 0 auto; padding: 16px; }
+.card, .summary { background: #fff; padding: 12px 16px; border-radius: 8px; margin-bottom: 12px; }
+.summary { display: flex; justify-content: space-around; font-size: 18px; }
+form, .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+input, select, button { padding: 6px 10px; font-size: 14px; }
+.income { color: #1a9a3c; }
+.expense { color: #d93025; }
+.error { background: #fde8e8; color: #b42318; padding: 10px; border-radius: 6px; margin-bottom: 12px; }
+.tx { display: flex; justify-content: space-between; align-items: center; background: #fff;
+      padding: 10px 14px; border-radius: 8px; margin-bottom: 8px; border-left: 5px solid; }
+.tx.income { border-color: #1a9a3c; color: inherit; }
+.tx.expense { border-color: #d93025; color: inherit; }
+.tx .amount { font-weight: bold; margin-right: 12px; }
+.tx small { color: #666; display: block; }

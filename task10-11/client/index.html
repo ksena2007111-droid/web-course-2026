@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zen-Money</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Zen-Money</h1>
+
+    <div id="error" class="error" hidden></div>
+
+    <section class="summary">
+      <div>Доходы: <b id="sum-income" class="income">0</b></div>
+      <div>Расходы: <b id="sum-expense" class="expense">0</b></div>
+      <div>Баланс: <b id="sum-balance">0</b></div>
+    </section>
+
+    <section class="card">
+      <h2 id="form-title">Новая операция</h2>
+      <form id="tx-form">
+        <input type="number" id="amount" placeholder="Сумма" step="0.01">
+        <select id="type">
+          <option value="expense">Расход</option>
+          <option value="income">Доход</option>
+        </select>
+        <select id="category"></select>
+        <input type="date" id="date">
+        <input type="text" id="comment" placeholder="Комментарий">
+        <button type="submit" id="submit-btn">Добавить</button>
+        <button type="button" id="cancel-btn" hidden>Отмена</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Новая категория</h2>
+      <form id="cat-form">
+        <input type="text" id="cat-name" placeholder="Название">
+        <select id="cat-type">
+          <option value="expense">Расход</option>
+          <option value="income">Доход</option>
+        </select>
+        <button type="submit">Создать</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Фильтры</h2>
+      <div class="filters">
+        <select id="f-category"></select>
+        <select id="f-type">
+          <option value="">Все типы</option>
+          <option value="income">Доходы</option>
+          <option value="expense">Расходы</option>
+        </select>
+        <label>с <input type="date" id="f-from"></label>
+        <label>по <input type="date" id="f-to"></label>
+        <button id="f-reset" type="button">Сбросить</button>
+      </div>
+    </section>
+
+    <section id="list"></section>
+  </main>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
