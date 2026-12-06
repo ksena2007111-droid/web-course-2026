@@ -1,0 +1,62 @@
+<div class="app">
+  <h1>Мой список задач</h1>
+
+  <!-- [(ngModel)] — двустороннее связывание: поле ввода <-> свойство newText -->
+  <form (ngSubmit)="addTodo()">
+    <input
+      type="text"
+      name="text"
+      placeholder="Введите задачу..."
+      [(ngModel)]="newText"
+    />
+    <label>
+      <input type="checkbox" name="completed" [(ngModel)]="newCompleted" />
+      Выполнена сразу
+    </label>
+    <button type="submit">Добавить</button>
+  </form>
+
+  <!-- *ngIf: сообщение об ошибке показывается только если оно есть -->
+  <p class="error" *ngIf="error">{{ error }}</p>
+
+  <div class="filters">
+    <!-- *ngFor: по одной кнопке на каждый фильтр -->
+    <button
+      *ngFor="let f of filters"
+      [class.active]="filter === f.value"
+      (click)="setFilter(f.value)"
+    >
+      {{ f.label }}
+    </button>
+  </div>
+
+  <div class="sorting">
+    <label for="sort">Сортировка:</label>
+    <select id="sort" name="sort" [(ngModel)]="sort" (ngModelChange)="updateView()">
+      <option value="default">По умолчанию</option>
+      <option value="alphabet">По алфавиту А–Я</option>
+      <option value="newest">Сначала новые</option>
+      <option value="oldest">Сначала старые</option>
+    </select>
+  </div>
+
+  <div class="stats">
+    <p>Всего задач: {{ todoService.total }}</p>
+    <p>Активных: {{ todoService.activeCount }}</p>
+    <p>Завершённых: {{ todoService.completedCount }}</p>
+  </div>
+
+  <!-- *ngIf: «Список пуст» или сам список -->
+  <p class="empty" *ngIf="visibleTodos.length === 0">Пока задач нет</p>
+
+  <ul *ngIf="visibleTodos.length > 0">
+    <!-- *ngFor: по одному <li> на каждую задачу -->
+    <li *ngFor="let todo of visibleTodos; trackBy: trackById">
+      <label>
+        <input type="checkbox" [checked]="todo.completed" (change)="toggle(todo.id)" />
+        <span [class.done]="todo.completed">{{ todo.text }}</span>
+      </label>
+      <button class="delete" (click)="remove(todo.id)">Удалить</button>
+    </li>
+  </ul>
+</div>

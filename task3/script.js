@@ -1,4 +1,3 @@
-
 let todos = [];
 let currentFilter = 'all';
 let nextId = 1;
@@ -24,7 +23,7 @@ form.addEventListener('submit', (event) => {
 
   warning.hidden = true;
 
-  todos.push({
+  todos.unshift({
     id: nextId,
     text: text,
     completed: doneCheckbox.checked
@@ -78,7 +77,7 @@ function createTodoElement(todo) {
   const deleteBtn = document.createElement('button');
   deleteBtn.type = 'button';
   deleteBtn.className = 'btn-delete';
-  deleteBtn.textContent = '✕';
+  deleteBtn.textContent = 'удалить ✕';
   deleteBtn.setAttribute('aria-label', 'Удалить задачу');
   deleteBtn.addEventListener('click', () => deleteTodo(todo.id));
 

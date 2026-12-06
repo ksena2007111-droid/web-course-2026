@@ -56,7 +56,8 @@ body {
   transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
-.pad-0 { background-color: #e0455a; }
+.pad-0 { background-color: #e0455a;
+ border-radius: 50% 0 0 0; }
 .pad-1 { background-color: #3fb8b8; }
 .pad-2 { background-color: #f0b429; }
 .pad-3 { background-color: #5b3fd6; }

@@ -1,0 +1,2 @@
+
+SnakeController.init();

@@ -1,0 +1,588 @@
+
+===== task4/index.html =====
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Быки и коровы — Лабораторная №4</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main class="app">
+  <h1 class="app-title">Быки и коровы</h1>
+  <p class="app-desc">Угадай число из 4 неповторяющихся цифр</p>
+
+  <form id="guess-form" class="guess-form">
+    <input
+      type="text"
+      id="guess-input"
+      class="guess-input"
+      placeholder="Например: 1234"
+      maxlength="6"
+      inputmode="numeric"
+      autocomplete="off"
+    >
+    <button type="submit" class="btn btn-check">Проверить</button>
+  </form>
+
+  <p id="error-message" class="error-message" hidden></p>
+
+  <div class="status-row">
+    <span id="attempts-counter" class="attempts-counter">Попыток: 0</span>
+    <button type="button" id="new-game-btn" class="btn btn-new-game">Новая игра</button>
+  </div>
+
+  <p id="win-message" class="win-message" hidden></p>
+
+  <ul id="history-list" class="history-list"></ul>
+</main>
+
+<script src="script.js" defer></script>
+</body>
+</html>
+
+===== task4/script.js =====
+let secretNumber = '';
+let history = [];
+let attempts = 0;
+let gameOver = false;
+
+const form = document.getElementById('guess-form');
+const input = document.getElementById('guess-input');
+const errorMessage = document.getElementById('error-message');
+const attemptsCounter = document.getElementById('attempts-counter');
+const winMessage = document.getElementById('win-message');
+const historyList = document.getElementById('history-list');
+const newGameBtn = document.getElementById('new-game-btn');
+
+function generateSecretNumber() {
+  const digits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+
+  for (let i = digits.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [digits[i], digits[j]] = [digits[j], digits[i]];
+  }
+
+
+  return digits.slice(0, 6).join('');
+}
+
+
+function validateGuess(guess) {
+  if (guess.length !== 6) {
+    return { valid: false, message: 'Введите ровно 4 цифры' };
+  }
+
+
+  return { valid: true };
+}
+
+function countBullsAndCows(secret, guess) {
+  let bulls = 0;
+  let cows = 0;
+
+  const secretDigits = secret.split('');
+  const guessDigits = guess.split('');
+
+  for (let i = 0; i < 6; i++) {
+    if (guessDigits[i] === secretDigits[i]) {
+      bulls += 1;
+    } else if (secretDigits.includes(guessDigits[i])) {
+      cows += 1;
+    }
+  }
+
+  return { bulls, cows };
+}
+
+function startNewGame() {
+  secretNumber = generateSecretNumber();
+  history = [];
+  attempts = 0;
+  gameOver = false;
+
+  input.value = '';
+  input.disabled = false;
+  form.querySelector('.btn-check').disabled = false;
+
+  errorMessage.hidden = true;
+  winMessage.hidden = true;
+
+  render();
+}
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+
+  if (gameOver) return;
+
+  const guess = input.value.trim();
+  const validation = validateGuess(guess);
+
+  if (!validation.valid) {
+    errorMessage.textContent = validation.message;
+    errorMessage.hidden = false;
+    return;
+  }
+
+  errorMessage.hidden = true;
+
+  const result = countBullsAndCows(secretNumber, guess);
+  attempts += 1;
+
+  history.push({
+    guess: guess,
+    bulls: result.bulls,
+    cows: result.cows
+  });
+
+  input.value = '';
+
+  if (result.cows === 4) {
+    endGame();
+  }
+
+  render();
+});
+
+input.addEventListener('input', () => {
+  if (!errorMessage.hidden) {
+    errorMessage.hidden = true;
+  }
+});
+
+function endGame() {
+  gameOver = true;
+  input.disabled = true;
+  form.querySelector('.btn-check').disabled = true;
+
+  winMessage.textContent = `Победа! Угадано за ${attempts} ${getAttemptsWord(attempts)}. Загаданное число: ${secretNumber}`;
+  winMessage.hidden = false;
+}
+
+function getAttemptsWord(n) {
+  const lastTwo = n % 100;
+  const last = n % 10;
+
+  if (lastTwo >= 11 && lastTwo <= 14) return 'попыток';
+  if (last === 1) return 'попытку';
+  if (last >= 2 && last <= 4) return 'попытки';
+  return 'попыток';
+}
+
+function createHistoryElement(entry) {
+  const li = document.createElement('li');
+  li.className = 'history-item';
+
+  const guessSpan = document.createElement('span');
+  guessSpan.className = 'history-guess';
+  guessSpan.textContent = entry.guess;
+
+  const resultSpan = document.createElement('span');
+  resultSpan.className = 'history-result';
+  resultSpan.innerHTML =
+    `<span class="bulls">${entry.bulls} ${entry.bulls === 1 ? 'бык' : 'быка'}</span>, ` +
+    `<span class="cows">${entry.cows} ${entry.cows === 1 ? 'корова' : 'коровы'}</span>`;
+
+  li.appendChild(guessSpan);
+  li.appendChild(resultSpan);
+
+  return li;
+}
+
+function updateAttemptsCounter() {
+  attemptsCounter.textContent = `Попыток: ${attempts}`;
+}
+
+function render() {
+  historyList.innerHTML = '';
+
+  history.forEach((entry) => {
+    historyList.appendChild(createHistoryElement(entry));
+  });
+
+  updateAttemptsCounter();
+}
+
+newGameBtn.addEventListener('click', startNewGame);
+
+startNewGame();
+
+===== task8-9/task8-9/todo-react/eslint.config.js =====
+import js from '@eslint/js'
+import globals from 'globals'
+import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
+import { defineConfig, globalIgnores } from 'eslint/config'
+
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{js,jsx}'],
+    extends: [
+      js.configs.recommended,
+      reactHooks.configs.flat.recommended,
+      reactRefresh.configs.vite,
+    ],
+    languageOptions: {
+      globals: globals.browser,
+      parserOptions: { ecmaFeatures: { jsx: true } },
+    },
+  },
+])
+
+===== task8-9/task8-9/todo-react/index.html =====
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>todo-react</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+
+===== task8-9/task8-9/todo-react/package.json =====
+{
+  "name": "todo-react",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "eslint": "^10.15.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.14.0",
+    "vite": "^8.4.0"
+  }
+}
+
+===== task8-9/task8-9/todo-react/src/App.jsx =====
+
+import {
+  useState,
+  useEffect,
+  useMemo,
+  useCallback
+} from 'react';
+
+import TodoForm from './components/TodoForm';
+import TodoList from './components/TodoList';
+import Filters from './components/Filters';
+import Stats from './components/Stats';
+import './App.css';
+
+function App() {
+  // Загружаем задачи из localStorage
+  const [todos, setTodos] = useState(() => {
+    const savedTodos = localStorage.getItem('todos');
+    return savedTodos ? JSON.parse(savedTodos) : [];
+  });
+
+  const [filter, setFilter] = useState('all');
+  const [sort, setSort] = useState('default');
+
+  // Сохраняем задачи при изменении массива
+  useEffect(() => {
+    localStorage.setItem('todos', JSON.stringify(todos));
+  }, [todos]);
+
+  // Добавление задачи
+  const addTodo = useCallback((text, completed) => {
+    const newTodo = {
+      id: crypto.randomUUID(),
+      text,
+      completed,
+      createdAt: Date.now()
+    };
+
+    setTodos((prevTodos) => [...prevTodos, newTodo]);
+  }, []);
+
+  // Изменение статуса задачи
+  const toggleTodo = useCallback((id) => {
+    setTodos((prevTodos) =>
+      prevTodos.map((todo) =>
+        todo.id === id
+          ? { ...todo, completed: !todo.completed }
+          : todo
+      )
+    );
+  }, []);
+
+  // Удаление задачи
+  const deleteTodo = useCallback((id) => {
+    setTodos((prevTodos) =>
+      prevTodos.filter((todo) => todo.id !== id)
+    );
+  }, []);
+
+  // Фильтрация и сортировка задач
+  const filteredTodos = useMemo(() => {
+    let result = todos.filter((todo) => {
+      if (filter === 'active') {
+        return !todo.completed;
+      }
+
+      if (filter === 'completed') {
+        return todo.completed;
+      }
+
+      return true;
+    });
+
+    if (sort === 'alphabet') {
+      result.sort((a, b) =>
+        a.text.localeCompare(b.text, 'ru')
+      );
+    }
+
+    if (sort === 'newest') {
+      result.sort((a, b) => b.createdAt - a.createdAt);
+    }
+
+    if (sort === 'oldest') {
+      result.sort((a, b) => a.createdAt - b.createdAt);
+    }
+
+    return result;
+  }, [todos, filter, sort]);
+
+  return (
+    <div className="app">
+      <h1>Мой список задач</h1>
+
+      <TodoForm onAdd={addTodo} />
+
+      <Filters
+        filter={filter}
+        onFilterChange={setFilter}
+      />
+
+      <div className="sorting">
+        <label htmlFor="sort">Сортировка:</label>
+
+        <select
+          id="sort"
+          value={sort}
+          onChange={(event) => setSort(event.target.value)}
+        >
+          <option value="default">По умолчанию</option>
+          <option value="alphabet">По алфавиту А–Я</option>
+          <option value="newest">Сначала новые</option>
+          <option value="oldest">Сначала старые</option>
+        </select>
+      </div>
+
+      <Stats todos={todos} />
+
+      <TodoList
+        todos={filteredTodos}
+        onToggle={toggleTodo}
+        onDelete={deleteTodo}
+      />
+    </div>
+  );
+}
+
+export default App;
+
+===== task8-9/task8-9/todo-react/src/components/Filters.jsx =====
+
+function Filters({ filter, onFilterChange }) {
+  return (
+    <div className="filters">
+      <button
+        className={filter === 'all' ? 'active' : ''}
+        onClick={() => onFilterChange('all')}
+      >
+        Все
+      </button>
+
+      <button
+        className={filter === 'active' ? 'active' : ''}
+        onClick={() => onFilterChange('active')}
+      >
+        Активные
+      </button>
+
+      <button
+        className={filter === 'completed' ? 'active' : ''}
+        onClick={() => onFilterChange('completed')}
+      >
+        Завершённые
+      </button>
+    </div>
+  );
+}
+
+export default Filters;
+
+===== task8-9/task8-9/todo-react/src/components/Stats.jsx =====
+
+function Stats({ todos }) {
+  const activeCount = todos.filter(
+    (todo) => !todo.completed
+  ).length;
+
+  const completedCount = todos.filter(
+    (todo) => todo.completed
+  ).length;
+
+  return (
+    <div className="stats">
+      <p>Всего задач: {todos.length}</p>
+      <p>Активных: {activeCount}</p>
+      <p>Завершённых: {completedCount}</p>
+    </div>
+  );
+}
+
+export default Stats;
+
+===== task8-9/task8-9/todo-react/src/components/TodoForm.jsx =====
+
+import { useState } from 'react';
+
+function TodoForm({ onAdd }) {
+  const [text, setText] = useState('');
+  const [completed, setCompleted] = useState(false);
+
+  function handleSubmit(event) {
+    event.preventDefault();
+
+    const trimmedText = text.trim();
+
+    if (!trimmedText) {
+      return;
+    }
+
+    onAdd(trimmedText, completed);
+
+    setText('');
+    setCompleted(false);
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input
+        type="text"
+        placeholder="Введите задачу..."
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+      />
+
+      <label>
+        <input
+          type="checkbox"
+          checked={completed}
+          onChange={(event) => setCompleted(event.target.checked)}
+        />
+        Выполнена сразу
+      </label>
+
+      <button type="submit">Добавить</button>
+    </form>
+  );
+}
+
+export default TodoForm;
+
+===== task8-9/task8-9/todo-react/src/components/TodoItem.jsx =====
+
+function TodoItem({ todo, onToggle, onDelete }) {
+  return (
+    <li>
+      <label>
+        <input
+          type="checkbox"
+          checked={todo.completed}
+          onChange={() => onToggle(todo.id)}
+        />
+
+        <span
+          style={{
+            textDecoration: todo.completed
+              ? 'line-through'
+              : 'none'
+          }}
+        >
+          {todo.text}
+        </span>
+      </label>
+
+      <button onClick={() => onDelete(todo.id)}>
+        Удалить
+      </button>
+    </li>
+  );
+}
+
+export default TodoItem;
+
+===== task8-9/task8-9/todo-react/src/components/TodoList.jsx =====
+
+import TodoItem from './TodoItem';
+
+function TodoList({ todos, onToggle, onDelete }) {
+  if (todos.length === 0) {
+    return <p>Пока задач нет</p>;
+  }
+
+  return (
+    <ul>
+      {todos.map((todo) => (
+        <TodoItem
+          key={todo.id}
+          todo={todo}
+          onToggle={onToggle}
+          onDelete={onDelete}
+        />
+      ))}
+    </ul>
+  );
+}
+
+export default TodoList;
+
+===== task8-9/task8-9/todo-react/src/main.jsx =====
+
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import './index.css';
+import App from './App.jsx';
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <App />
+  </StrictMode>
+);
+
+===== task8-9/task8-9/todo-react/vite.config.js =====
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react()],
+})

@@ -1,0 +1,2 @@
+
+SimonController.init();
