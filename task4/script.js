@@ -1,10 +1,8 @@
-// ===== Состояние приложения =====
 let secretNumber = '';
 let history = [];
 let attempts = 0;
 let gameOver = false;
 
-// ===== Ссылки на DOM-элементы =====
 const form = document.getElementById('guess-form');
 const input = document.getElementById('guess-input');
 const errorMessage = document.getElementById('error-message');
@@ -13,41 +11,31 @@ const winMessage = document.getElementById('win-message');
 const historyList = document.getElementById('history-list');
 const newGameBtn = document.getElementById('new-game-btn');
 
-// ===== Генерация загаданного числа из 4 неповторяющихся цифр =====
 function generateSecretNumber() {
   const digits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
-  // Перемешиваем массив цифр (Fisher-Yates shuffle)
   for (let i = digits.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [digits[i], digits[j]] = [digits[j], digits[i]];
   }
 
-  // Берём первые 4 цифры после перемешивания
-  // (первая цифра может быть "0" — это допустимо, число не выводится как число, а как строка)
+
   return digits.slice(0, 4).join('');
 }
 
-// ===== Валидация ввода игрока =====
-// Возвращает объект { valid: true } или { valid: false, message: "..." }
+
 function validateGuess(guess) {
-  if (guess.length !== 4) {
+  if (!/^\d{4}$/.test(guess)) {
     return { valid: false, message: 'Введите ровно 4 цифры' };
   }
 
-  if (!/^\d{4}$/.test(guess)) {
-    return { valid: false, message: 'Можно вводить только цифры' };
-  }
-
-  const uniqueDigits = new Set(guess.split(''));
-  if (uniqueDigits.size !== 4) {
-    return { valid: false, message: 'Все цифры должны быть разными' };
+  if (new Set(guess).size !== 4) {
+    return { valid: false, message: 'Цифры не должны повторяться' };
   }
 
   return { valid: true };
 }
 
-// ===== Подсчёт быков и коров =====
 function countBullsAndCows(secret, guess) {
   let bulls = 0;
   let cows = 0;
@@ -66,7 +54,6 @@ function countBullsAndCows(secret, guess) {
   return { bulls, cows };
 }
 
-// ===== Начать новую игру =====
 function startNewGame() {
   secretNumber = generateSecretNumber();
   history = [];
@@ -83,7 +70,6 @@ function startNewGame() {
   render();
 }
 
-// ===== Обработка отправки попытки =====
 form.addEventListener('submit', (event) => {
   event.preventDefault();
 
@@ -118,24 +104,21 @@ form.addEventListener('submit', (event) => {
   render();
 });
 
-// Скрыть ошибку, как только начали печатать заново
 input.addEventListener('input', () => {
   if (!errorMessage.hidden) {
     errorMessage.hidden = true;
   }
 });
 
-// ===== Завершить игру победой =====
 function endGame() {
   gameOver = true;
   input.disabled = true;
   form.querySelector('.btn-check').disabled = true;
 
-  winMessage.textContent = `Победа! Угадано за ${attempts} ${getAttemptsWord(attempts)}`;
+  winMessage.textContent = `Победа! Угадано за ${attempts} ${getAttemptsWord(attempts)}. Загаданное число: ${secretNumber}`;
   winMessage.hidden = false;
 }
 
-// ===== Склонение слова "попытка" =====
 function getAttemptsWord(n) {
   const lastTwo = n % 100;
   const last = n % 10;
@@ -146,7 +129,6 @@ function getAttemptsWord(n) {
   return 'попыток';
 }
 
-// ===== Создать DOM-элемент одной строки истории =====
 function createHistoryElement(entry) {
   const li = document.createElement('li');
   li.className = 'history-item';
@@ -167,12 +149,10 @@ function createHistoryElement(entry) {
   return li;
 }
 
-// ===== Обновить счётчик попыток =====
 function updateAttemptsCounter() {
   attemptsCounter.textContent = `Попыток: ${attempts}`;
 }
 
-// ===== Главная функция отрисовки =====
 function render() {
   historyList.innerHTML = '';
 
@@ -183,8 +163,6 @@ function render() {
   updateAttemptsCounter();
 }
 
-// ===== Кнопка "Новая игра" =====
 newGameBtn.addEventListener('click', startNewGame);
 
-// ===== Старт игры при загрузке страницы =====
 startNewGame();
